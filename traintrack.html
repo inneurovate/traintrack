@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TrainTrack">
+<meta name="theme-color" content="#0f1923">
+<title>TrainTrack</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&display=swap');
+:root{
+  --bg:#0f1923;--bg2:#182030;--bg3:#1e2a3a;--bg4:#243344;
+  --accent:#00e5a0;--accent2:#00b87a;--accent3:#007a52;
+  --warn:#f5a623;--danger:#ff4d4d;
+  --text:#f0f4f8;--text2:#8a9bb0;--text3:#4a5a6a;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);
+  --r:14px;--rs:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100%}
+#shell{display:flex;flex-direction:column;min-height:100vh}
+#scroll{flex:1;overflow-y:auto;padding-bottom:90px;-webkit-overflow-scrolling:touch}
+#scroll::-webkit-scrollbar{display:none}
+#nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:0.5px solid var(--border2);display:flex;align-items:stretch;padding-bottom:env(safe-area-inset-bottom,0px);z-index:50}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:10px 4px 8px;border:none;background:transparent;color:var(--text3);cursor:pointer;font-family:'DM Sans',sans-serif}
+.ni svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ni span{font-size:10px;font-weight:500;letter-spacing:.04em}
+.ni.on{color:var(--accent)}
+.pg{display:none;padding:0 16px 8px}
+.pg.on{display:block}
+.lbar{display:flex;align-items:center;gap:12px;padding:28px 16px 12px}
+.lbar h1{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:.09em;color:var(--text);line-height:1}
+.lbar p{font-size:11px;color:var(--accent);font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin-top:2px}
+.card{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--r);padding:18px;margin-bottom:12px}
+.ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.ct{font-size:12px;font-weight:500;color:var(--text2);text-transform:uppercase;letter-spacing:.08em}
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.mt{background:var(--bg3);border-radius:var(--r);padding:14px;border:0.5px solid var(--border)}
+.mv{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:.04em;color:var(--text);line-height:1;margin-bottom:3px}
+.mv.a{color:var(--accent)}
+.ml{font-size:11px;color:var(--text2);font-weight:500;text-transform:uppercase;letter-spacing:.06em}
+.ms{font-size:11px;color:var(--text3);margin-top:3px}
+.tap{width:100%;padding:20px;border:none;border-radius:var(--r);font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:.14em;background:var(--accent);color:#0a1510;cursor:pointer;margin-bottom:10px;-webkit-appearance:none}
+.tap:active{background:var(--accent2)}
+.tap:disabled{background:var(--bg4);color:var(--text3)}
+.dg{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:12px 0 16px}
+.dot{aspect-ratio:1;border-radius:5px;background:var(--bg4);border:0.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--text3);font-weight:600}
+.dot.done{background:var(--accent);border-color:var(--accent2);color:#0a1510}
+.dot.warn{background:rgba(245,166,35,.2);border-color:var(--warn);color:var(--warn)}
+.pb{background:var(--bg4);border-radius:99px;height:6px;overflow:hidden;margin:6px 0}
+.pf{height:6px;border-radius:99px}
+.badge{display:inline-flex;align-items:center;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:600}
+.bg{background:rgba(0,229,160,.15);color:var(--accent)}
+.bw{background:rgba(245,166,35,.15);color:var(--warn)}
+.bd{background:rgba(255,77,77,.15);color:var(--danger)}
+.bm{background:var(--bg4);color:var(--text2)}
+.alert{padding:12px 14px;border-radius:var(--rs);margin-bottom:12px;font-size:13px;font-weight:500}
+.aw{background:rgba(245,166,35,.1);color:var(--warn);border:0.5px solid rgba(245,166,35,.3)}
+.ad{background:rgba(255,77,77,.1);color:var(--danger);border:0.5px solid rgba(255,77,77,.3)}
+.hr{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:0.5px solid var(--border)}
+.hr:last-child{border-bottom:none}
+.hn{width:26px;height:26px;border-radius:50%;background:var(--accent3);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0}
+.hi{flex:1}
+.hd{font-size:13px;font-weight:500;color:var(--text)}
+.hnt{font-size:12px;color:var(--text2);margin-top:2px}
+.btn{padding:10px 16px;border-radius:var(--rs);font-size:13px;font-weight:600;cursor:pointer;border:0.5px solid var(--border2);background:var(--bg3);color:var(--text);font-family:'DM Sans',sans-serif;-webkit-appearance:none}
+.btn:active{background:var(--bg4)}
+.btn.ac{background:var(--accent);border-color:var(--accent2);color:#0a1510}
+.btn.ac:active{background:var(--accent2)}
+.btn.sm{padding:6px 12px;font-size:12px}
+.btn.dr{border-color:rgba(255,77,77,.35);color:var(--danger)}
+.brow{display:flex;gap:8px;flex-wrap:wrap}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field label{font-size:12px;color:var(--text2);font-weight:500;text-transform:uppercase;letter-spacing:.06em}
+input,select,textarea{
+  font-size:15px;padding:12px 14px;border-radius:var(--rs);
+  border:0.5px solid var(--border2);background:var(--bg3);
+  color:var(--text);font-family:'DM Sans',sans-serif;width:100%;
+  outline:none;-webkit-appearance:none;-webkit-text-fill-color:var(--text);
+}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+select option{background:var(--bg2)}
+textarea{resize:vertical;min-height:72px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mg3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.mc{border:0.5px solid var(--border2);border-radius:var(--rs);padding:12px 8px;cursor:pointer;text-align:center}
+.mc:active{background:var(--bg3)}
+.mc.sel{border:1.5px solid var(--accent);background:rgba(0,229,160,.07)}
+.mc h4{font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px}
+.mc p{font-size:11px;color:var(--text2)}
+.rg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.rc{border:0.5px solid var(--border2);border-radius:var(--r);padding:22px 16px;cursor:pointer;text-align:center}
+.rc:active{background:var(--bg3)}
+.rc.sel{border:1.5px solid var(--accent);background:rgba(0,229,160,.06)}
+.rc .icon{font-size:28px;margin-bottom:10px}
+.rc h3{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:.06em;color:var(--text);margin-bottom:4px}
+.rc p{font-size:12px;color:var(--text2)}
+.div{display:flex;align-items:center;gap:10px;margin:16px 0}
+.div span{font-size:11px;color:var(--text3);white-space:nowrap;text-transform:uppercase;letter-spacing:.08em}
+.div::before,.div::after{content:'';flex:1;border-top:0.5px solid var(--border)}
+.steps{display:flex;gap:6px;margin-bottom:28px}
+.sd{height:4px;border-radius:99px;background:var(--bg4);flex:1}
+.sd.on{background:var(--accent)}
+#ob{position:fixed;inset:0;background:var(--bg);z-index:200;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#ob.gone{display:none}
+.obi{padding:36px 20px 60px;max-width:480px;margin:0 auto}
+.modal{display:none;position:fixed;inset:0;z-index:150;background:rgba(0,0,0,.75);align-items:flex-end}
+.modal.open{display:flex}
+.mbox{background:var(--bg2);border-radius:20px 20px 0 0;padding:24px 20px;width:100%;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px));border-top:0.5px solid var(--border2);max-height:85vh;overflow-y:auto}
+.av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cah{font-size:10px;color:var(--text3);text-align:center;padding:4px 0;text-transform:uppercase;letter-spacing:.05em}
+.cad{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--text2);border-radius:6px}
+.cad.done{background:var(--accent);color:#0a1510;font-weight:600}
+.cad.today{border:1.5px solid var(--accent);color:var(--text)}
+.mst{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:0.5px solid var(--border)}
+.mst:last-child{border-bottom:none}
+.msi{width:34px;height:34px;border-radius:50%;background:var(--accent3);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.msi.lk{background:var(--bg4);color:var(--text3)}
+.mst.lk .hd{color:var(--text3)}
+.mst.lk .hnt{color:var(--text3)}
+#toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-8px);background:var(--accent);color:#0a1510;font-weight:700;font-size:13px;padding:10px 20px;border-radius:99px;opacity:0;transition:all .25s;pointer-events:none;z-index:999;white-space:nowrap;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.ptitle{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:.08em;color:var(--text);padding:24px 16px 12px}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+
+<!-- ONBOARDING -->
+<div id="ob">
+<div class="obi">
+  <div style="text-align:center;margin-bottom:32px">
+    <svg width="72" height="72" viewBox="0 0 72 72" fill="none" style="display:block;margin:0 auto 12px">
+      <rect width="72" height="72" rx="18" fill="#0f1923"/>
+      <rect x="9" y="33" width="54" height="7" rx="3.5" fill="#00e5a0" opacity=".2"/>
+      <rect x="20" y="33" width="32" height="7" rx="3.5" fill="#00e5a0"/>
+      <rect x="9" y="25" width="9" height="23" rx="3.5" fill="#00e5a0"/>
+      <rect x="15" y="22" width="6" height="29" rx="3" fill="#00b87a"/>
+      <rect x="54" y="25" width="9" height="23" rx="3.5" fill="#00e5a0"/>
+      <rect x="51" y="22" width="6" height="29" rx="3" fill="#00b87a"/>
+      <rect x="27" y="26" width="3" height="7" rx="1.5" fill="#0a1510" opacity=".55"/>
+      <rect x="34" y="26" width="3" height="7" rx="1.5" fill="#0a1510" opacity=".55"/>
+      <rect x="41" y="26" width="3" height="7" rx="1.5" fill="#0a1510" opacity=".55"/>
+      <circle cx="53" cy="20" r="9" fill="#00e5a0"/>
+      <path d="M48.5 20l3.5 3.5 5.5-5.5" stroke="#0a1510" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:44px;letter-spacing:.1em;line-height:1;color:#f0f4f8">TRAINTRACK</div>
+    <div style="font-size:12px;color:#00e5a0;letter-spacing:.18em;text-transform:uppercase;margin-top:5px;font-weight:500">Your sessions. Your progress.</div>
+  </div>
+
+  <div class="steps">
+    <div class="sd on" id="sd0"></div>
+    <div class="sd" id="sd1"></div>
+    <div class="sd" id="sd2"></div>
+    <div class="sd" id="sd3"></div>
+  </div>
+
+  <!-- Step 0: Role -->
+  <div id="s0">
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:.06em;margin-bottom:6px">Who are you?</div>
+    <div style="font-size:13px;color:#8a9bb0;margin-bottom:4px">We will set up the app just for you.</div>
+    <div class="rg">
+      <div class="rc" id="rc-client" onclick="setRole('client')">
+        <div class="icon">&#127947;</div>
+        <h3>CLIENT</h3>
+        <p>Track my sessions and progress</p>
+      </div>
+      <div class="rc" id="rc-trainer" onclick="setRole('trainer')">
+        <div class="icon">&#128203;</div>
+        <h3>TRAINER</h3>
+        <p>Manage clients and packages</p>
+      </div>
+    </div>
+    <button class="btn ac" style="width:100%;padding:16px;font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:.1em" onclick="obNext(0)">CONTINUE</button>
+  </div>
+
+  <!-- Step 1: Info -->
+  <div id="s1" style="display:none">
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:.06em;margin-bottom:18px">Your information</div>
+    <div class="g2">
+      <div class="field"><label>First name</label><input id="i-fn" placeholder="Jordan"></div>
+      <div class="field"><label>Last name</label><input id="i-ln" placeholder="Mitchell"></div>
+    </div>
+    <div class="field"><label>Email</label><input id="i-em" type="email" placeholder="you@email.com"></div>
+    <div class="field"><label id="i-ol">Trainer name</label><input id="i-ot" placeholder="Alex Rivera"></div>
+    <div class="field"><label>Studio or gym name</label><input id="i-st" placeholder="Fit Body Studio"></div>
+    <div class="field"><label>Address</label><input id="i-ad" placeholder="1234 Pearland Pkwy, Manvel TX"></div>
+    <div class="g2">
+      <div class="field"><label>Session days</label><input id="i-dy" placeholder="Mon, Thu"></div>
+      <div class="field"><label>Time</label><input id="i-tm" placeholder="7:00 AM"></div>
+    </div>
+    <div class="brow">
+      <button class="btn" onclick="obBack(1)">Back</button>
+      <button class="btn ac" style="flex:1;font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:.1em" onclick="obNext(1)">CONTINUE</button>
+    </div>
+  </div>
+
+  <!-- Step 2: Pricing -->
+  <div id="s2" style="display:none">
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:.06em;margin-bottom:6px">Pricing model</div>
+    <div style="font-size:13px;color:#8a9bb0;margin-bottom:16px">How does your trainer charge?</div>
+    <div class="mg3">
+      <div class="mc" id="pm-bulk" onclick="setPm('bulk')"><h4>Bulk pack</h4><p>Buy upfront</p></div>
+      <div class="mc" id="pm-payg" onclick="setPm('payg')"><h4>Pay per session</h4><p>Per session</p></div>
+      <div class="mc" id="pm-monthly" onclick="setPm('monthly')"><h4>Monthly</h4><p>Subscription</p></div>
+    </div>
+    <div id="pf-bulk" style="display:none">
+      <div class="g2">
+        <div class="field"><label>Sessions per pack</label><input id="p-bq" type="number" value="10" min="1" inputmode="numeric"></div>
+        <div class="field"><label>Pack price ($)</label><input id="p-bp" type="number" value="700" min="0" inputmode="decimal" oninput="showPps()"></div>
+      </div>
+      <div id="bpps" style="font-size:12px;color:#8a9bb0;margin:-8px 0 12px"></div>
+    </div>
+    <div id="pf-payg" style="display:none">
+      <div class="field"><label>Price per session ($)</label><input id="p-pp" type="number" value="85" min="0" inputmode="decimal"></div>
+    </div>
+    <div id="pf-monthly" style="display:none">
+      <div class="g2">
+        <div class="field"><label>Sessions per month</label><input id="p-mq" type="number" value="8" min="1" inputmode="numeric" oninput="showPps()"></div>
+        <div class="field"><label>Monthly price ($)</label><input id="p-mp" type="number" value="550" min="0" inputmode="decimal" oninput="showPps()"></div>
+      </div>
+      <div id="mpps" style="font-size:12px;color:#8a9bb0;margin:-8px 0 12px"></div>
+    </div>
+    <div class="brow">
+      <button class="btn" onclick="obBack(2)">Back</button>
+      <button class="btn ac" style="flex:1;font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:.1em" onclick="obNext(2)">CONTINUE</button>
+    </div>
+  </div>
+
+  <!-- Step 3: Summary -->
+  <div id="s3" style="display:none">
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:.06em;margin-bottom:18px">All set!</div>
+    <div id="ob-sum" style="background:#182030;border-radius:14px;padding:18px;margin-bottom:20px;border:0.5px solid rgba(0,229,160,.2)"></div>
+    <button class="btn ac" style="width:100%;padding:18px;font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:.12em" onclick="finishOb()">START TRACKING</button>
+  </div>
+</div>
+</div>
+
+<!-- MAIN APP -->
+<div id="shell" style="display:none">
+<div id="scroll">
+
+  <!-- HOME -->
+  <div class="pg on" id="pg-home">
+    <div class="lbar">
+      <svg width="44" height="44" viewBox="0 0 72 72" fill="none">
+        <rect width="72" height="72" rx="16" fill="#182030"/>
+        <rect x="9" y="33" width="54" height="7" rx="3.5" fill="#00e5a0" opacity=".2"/>
+        <rect x="20" y="33" width="32" height="7" rx="3.5" fill="#00e5a0"/>
+        <rect x="9" y="25" width="9" height="23" rx="3.5" fill="#00e5a0"/>
+        <rect x="15" y="22" width="6" height="29" rx="3" fill="#00b87a"/>
+        <rect x="54" y="25" width="9" height="23" rx="3.5" fill="#00e5a0"/>
+        <rect x="51" y="22" width="6" height="29" rx="3" fill="#00b87a"/>
+        <circle cx="53" cy="20" r="9" fill="#00e5a0"/>
+        <path d="M48.5 20l3.5 3.5 5.5-5.5" stroke="#0a1510" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div>
+        <h1 style="font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:.09em">TRAINTRACK</h1>
+        <p id="h-sub" style="font-size:11px;color:#00e5a0;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin-top:2px">Welcome back</p>
+      </div>
+    </div>
+    <div id="h-alert"></div>
+    <div class="mg" id="h-metrics"></div>
+    <div class="card">
+      <div class="ch">
+        <span class="ct" id="h-pack-lbl">Session package</span>
+        <span class="badge" id="h-badge"></span>
+      </div>
+      <div class="pb"><div class="pf" id="h-bar"></div></div>
+      <div class="dg" id="h-dots"></div>
+      <button class="tap" id="h-tap" onclick="logSession()">LOG SESSION</button>
+      <div class="brow">
+        <button class="btn" style="flex:1" onclick="undoLast()">Undo last</button>
+        <button class="btn" style="flex:1" id="h-renew" onclick="renewPkg()">New package</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch">
+        <span class="ct">Recent sessions</span>
+        <button class="btn sm" onclick="openNote()">+ Note</button>
+      </div>
+      <div id="h-hist"></div>
+    </div>
+  </div>
+
+  <!-- SCHEDULE -->
+  <div class="pg" id="pg-schedule">
+    <div class="ptitle">Schedule</div>
+    <div style="padding:0 16px">
+      <div class="card">
+        <div class="ch">
+          <button class="btn sm" onclick="calNav(-1)">&#8592;</button>
+          <span id="cal-lbl" style="font-size:15px;font-weight:600"></span>
+          <button class="btn sm" onclick="calNav(1)">&#8594;</button>
+        </div>
+        <div class="cal" id="cal-grid"></div>
+        <div style="display:flex;gap:14px;margin-top:12px;flex-wrap:wrap">
+          <span style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text2)">
+            <span style="width:10px;height:10px;border-radius:3px;background:var(--accent);display:inline-block"></span>Completed
+          </span>
+          <span style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text2)">
+            <span style="width:10px;height:10px;border-radius:3px;border:1.5px solid var(--accent);display:inline-block"></span>Today
+          </span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ct" style="margin-bottom:12px">Location</div>
+        <div style="background:var(--bg3);border-radius:var(--rs);padding:14px;border:0.5px solid var(--border)">
+          <div id="sc-studio" style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:3px">--</div>
+          <div id="sc-addr" style="font-size:12px;color:var(--text2)">--</div>
+          <div id="sc-sched" style="font-size:12px;color:var(--text2);margin-top:4px">--</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="pg" id="pg-progress">
+    <div class="ptitle">Progress</div>
+    <div style="padding:0 16px">
+      <div class="mg" id="pr-metrics"></div>
+      <div class="card">
+        <div class="ct" style="margin-bottom:12px">Milestones</div>
+        <div id="pr-ms"></div>
+      </div>
+      <div class="card">
+        <div class="ct" style="margin-bottom:12px">All sessions</div>
+        <div id="pr-hist"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRAINER -->
+  <div class="pg" id="pg-trainer">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:24px 16px 12px">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:.08em">Clients</div>
+      <button class="btn sm ac" onclick="openAddClient()">+ Client</button>
+    </div>
+    <div style="padding:0 16px">
+      <div class="mg" id="tr-metrics"></div>
+      <div class="card">
+        <div class="ct" style="margin-bottom:12px">Client roster</div>
+        <div id="tr-roster"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="pg" id="pg-settings">
+    <div class="ptitle">Settings</div>
+    <div style="padding:0 16px">
+      <div class="card">
+        <div class="ct" style="margin-bottom:14px">Profile</div>
+        <div class="g2">
+          <div class="field"><label>First name</label><input id="cfg-fn"></div>
+          <div class="field"><label>Last name</label><input id="cfg-ln"></div>
+        </div>
+        <div class="field"><label>Email</label><input id="cfg-em" type="email"></div>
+        <div class="field"><label id="cfg-ol">Trainer name</label><input id="cfg-ot"></div>
+        <div class="field"><label>Studio name</label><input id="cfg-st"></div>
+        <div class="field"><label>Address</label><input id="cfg-ad"></div>
+        <div class="g2">
+          <div class="field"><label>Days</label><input id="cfg-dy"></div>
+          <div class="field"><label>Time</label><input id="cfg-tm"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ct" style="margin-bottom:14px">Pricing model</div>
+        <div class="mg3">
+          <div class="mc" id="cfg-pm-bulk" onclick="setCfgPm('bulk')"><h4>Bulk</h4></div>
+          <div class="mc" id="cfg-pm-payg" onclick="setCfgPm('payg')"><h4>Pay per session</h4></div>
+          <div class="mc" id="cfg-pm-monthly" onclick="setCfgPm('monthly')"><h4>Monthly</h4></div>
+        </div>
+        <div id="cfg-pf-bulk" style="display:none">
+          <div class="g2">
+            <div class="field"><label>Sessions per pack</label><input id="cfg-bq" type="number" inputmode="numeric"></div>
+            <div class="field"><label>Pack price ($)</label><input id="cfg-bp" type="number" inputmode="decimal"></div>
+          </div>
+        </div>
+        <div id="cfg-pf-payg" style="display:none">
+          <div class="field"><label>Price per session ($)</label><input id="cfg-pp" type="number" inputmode="decimal"></div>
+        </div>
+        <div id="cfg-pf-monthly" style="display:none">
+          <div class="g2">
+            <div class="field"><label>Sessions per month</label><input id="cfg-mq" type="number" inputmode="numeric"></div>
+            <div class="field"><label>Monthly price ($)</label><input id="cfg-mp" type="number" inputmode="decimal"></div>
+          </div>
+        </div>
+        <button class="btn ac" style="width:100%;margin-top:4px;font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:.08em" onclick="saveSettings()">SAVE SETTINGS</button>
+      </div>
+      <div class="card">
+        <div class="ct" style="margin-bottom:10px">Data and backup</div>
+        <div style="font-size:13px;color:var(--text2);margin-bottom:14px">Your data is stored on this device. Export a backup anytime.</div>
+        <div class="brow">
+          <button class="btn" style="flex:1" onclick="exportData()">Export backup</button>
+          <button class="btn dr" style="flex:1" onclick="resetApp()">Reset app</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ct" style="margin-bottom:10px">Install as app</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.8">
+          <strong style="color:var(--text)">iPhone:</strong> Open in Safari, tap Share, then Add to Home Screen<br>
+          <strong style="color:var(--text)">Android:</strong> Open in Chrome, tap menu, then Add to Home Screen<br>
+          <strong style="color:var(--text)">Desktop:</strong> Look for install icon in browser address bar
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<nav id="nav">
+  <button class="ni on" id="ni-home" onclick="goPage('home')">
+    <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+    <span>Home</span>
+  </button>
+  <button class="ni" id="ni-schedule" onclick="goPage('schedule')">
+    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    <span>Schedule</span>
+  </button>
+  <button class="ni" id="ni-progress" onclick="goPage('progress')">
+    <svg viewBox="0 0 24 24"><polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/></svg>
+    <span>Progress</span>
+  </button>
+  <button class="ni" id="ni-trainer" onclick="goPage('trainer')">
+    <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+    <span>Clients</span>
+  </button>
+  <button class="ni" id="ni-settings" onclick="goPage('settings')">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+    <span>Settings</span>
+  </button>
+</nav>
+</div>
+
+<!-- NOTE MODAL -->
+<div class="modal" id="note-modal">
+  <div class="mbox">
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:.06em;margin-bottom:16px">Session note</div>
+    <div class="field">
+      <label>What did you work on?</label>
+      <textarea id="note-txt" placeholder="e.g. Deadlifts 185lb PR, upper body, felt great..."></textarea>
+    </div>
+    <div class="brow">
+      <button class="btn ac" style="flex:1;font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:.08em" onclick="saveNote()">SAVE NOTE</button>
+      <button class="btn" onclick="closeM('note-modal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD CLIENT MODAL -->
+<div class="modal" id="client-modal">
+  <div class="mbox">
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:.06em;margin-bottom:16px">Add client</div>
+    <div class="g2">
+      <div class="field"><label>First name</label><input id="nc-fn" placeholder="Taylor"></div>
+      <div class="field"><label>Last name</label><input id="nc-ln" placeholder="Kim"></div>
+    </div>
+    <div class="field"><label>Email</label><input id="nc-em" placeholder="taylor@email.com"></div>
+    <div class="div"><span>Pricing model</span></div>
+    <div class="mg3">
+      <div class="mc" id="ncm-bulk" onclick="setNcPm('bulk')"><h4>Bulk</h4><p>Pack of sessions</p></div>
+      <div class="mc" id="ncm-payg" onclick="setNcPm('payg')"><h4>Pay per session</h4><p>Per session</p></div>
+      <div class="mc" id="ncm-monthly" onclick="setNcPm('monthly')"><h4>Monthly</h4><p>Subscription</p></div>
+    </div>
+    <div id="ncf-bulk" style="display:none">
+      <div class="g2">
+        <div class="field"><label>Sessions per pack</label><input id="nc-bq" type="number" value="10" inputmode="numeric"></div>
+        <div class="field"><label>Pack price ($)</label><input id="nc-bp" type="number" value="700" inputmode="decimal"></div>
+      </div>
+    </div>
+    <div id="ncf-payg" style="display:none">
+      <div class="field"><label>Price per session ($)</label><input id="nc-pp" type="number" value="85" inputmode="decimal"></div>
+    </div>
+    <div id="ncf-monthly" style="display:none">
+      <div class="g2">
+        <div class="field"><label>Sessions per month</label><input id="nc-mq" type="number" value="8" inputmode="numeric"></div>
+        <div class="field"><label>Monthly price ($)</label><input id="nc-mp" type="number" value="550" inputmode="decimal"></div>
+      </div>
+    </div>
+    <div class="brow" style="margin-top:8px">
+      <button class="btn ac" style="flex:1;font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:.08em" onclick="saveClient()">ADD CLIENT</button>
+      <button class="btn" onclick="closeM('client-modal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── STATE ──────────────────────────────────────────────────────
+var S = {
+  role: 'client',
+  fname: '', lname: '', email: '',
+  other: '', studio: '', address: '',
+  days: '', time: '',
+  pm: 'bulk',
+  bulkQty: 10, bulkPrice: 700,
+  paygPrice: 85,
+  monthlyQty: 8, monthlyPrice: 550,
+  used: 0, total: 10,
+  sessions: [],
+  clients: [],
+  calYear: 2026, calMonth: 2
+};
+
+var MONTHS = ['January','February','March','April','May','June',
+              'July','August','September','October','November','December'];
+var MSH = ['Jan','Feb','Mar','Apr','May','Jun',
+           'Jul','Aug','Sep','Oct','Nov','Dec'];
+var AVBG = ['rgba(0,229,160,.15)','rgba(55,138,221,.15)',
+            'rgba(245,166,35,.15)','rgba(212,83,126,.15)','rgba(97,153,34,.15)'];
+var AVTC = ['#00e5a0','#85b7eb','#f5a623','#ed93b1','#97c459'];
+
+// ── STORAGE ────────────────────────────────────────────────────
+function save() {
+  try { localStorage.setItem('tt4', JSON.stringify(S)); } catch(e) {}
+}
+function load() {
+  try {
+    var d = localStorage.getItem('tt4');
+    if (d) {
+      var p = JSON.parse(d);
+      for (var k in p) { if (p.hasOwnProperty(k)) S[k] = p[k]; }
+      return true;
+    }
+  } catch(e) {}
+  return false;
+}
+
+// ── TOAST ──────────────────────────────────────────────────────
+var toastTimer;
+function toast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function() { t.classList.remove('show'); }, 2200);
+}
+
+// ── MODALS ─────────────────────────────────────────────────────
+function openM(id) { document.getElementById(id).classList.add('open'); }
+function closeM(id) { document.getElementById(id).classList.remove('open'); }
+
+// ── ONBOARDING ─────────────────────────────────────────────────
+var obStep = 0;
+var obRole = '';
+var obPm = '';
+
+function setRole(r) {
+  obRole = r;
+  document.getElementById('rc-client').classList.toggle('sel', r === 'client');
+  document.getElementById('rc-trainer').classList.toggle('sel', r === 'trainer');
+  document.getElementById('i-ol').textContent =
+    r === 'trainer' ? 'Business or brand name' : 'Trainer name';
+}
+
+function setPm(m) {
+  obPm = m;
+  var keys = ['bulk', 'payg', 'monthly'];
+  for (var i = 0; i < keys.length; i++) {
+    document.getElementById('pm-' + keys[i]).classList.toggle('sel', keys[i] === m);
+    document.getElementById('pf-' + keys[i]).style.display = keys[i] === m ? 'block' : 'none';
+  }
+  showPps();
+}
+
+function showPps() {
+  var v = getPps();
+  var b = document.getElementById('bpps');
+  var mm = document.getElementById('mpps');
+  if (b) b.textContent = v ? '$' + v + ' per session' : '';
+  if (mm) mm.textContent = v ? '$' + v + ' per session' : '';
+}
+
+function getPps() {
+  var pm = obPm || S.pm;
+  try {
+    if (pm === 'bulk') {
+      var q = parseFloat(document.getElementById('p-bq').value) || 10;
+      var p = parseFloat(document.getElementById('p-bp').value) || 700;
+      return q > 0 ? (p / q).toFixed(2) : null;
+    }
+    if (pm === 'payg') {
+      return parseFloat(document.getElementById('p-pp').value || 85).toFixed(2);
+    }
+    var q = parseFloat(document.getElementById('p-mq').value) || 8;
+    var p = parseFloat(document.getElementById('p-mp').value) || 550;
+    return q > 0 ? (p / q).toFixed(2) : null;
+  } catch(e) { return null; }
+}
+
+function obNext(step) {
+  if (step === 0 && !obRole) { toast('Please choose a role'); return; }
+  if (step === 2 && !obPm) { toast('Please choose a pricing model'); return; }
+
+  if (step === 1) {
+    S.role = obRole;
+    S.fname = document.getElementById('i-fn').value.trim() || 'Friend';
+    S.lname = document.getElementById('i-ln').value.trim();
+    S.email = document.getElementById('i-em').value.trim();
+    S.other = document.getElementById('i-ot').value.trim();
+    S.studio = document.getElementById('i-st').value.trim() || 'My Studio';
+    S.address = document.getElementById('i-ad').value.trim();
+    S.days = document.getElementById('i-dy').value.trim();
+    S.time = document.getElementById('i-tm').value.trim();
+  }
+
+  if (step === 2) {
+    S.pm = obPm;
+    if (obPm === 'bulk') {
+      S.bulkQty = parseInt(document.getElementById('p-bq').value) || 10;
+      S.bulkPrice = parseFloat(document.getElementById('p-bp').value) || 700;
+      S.total = S.bulkQty;
+    } else if (obPm === 'payg') {
+      S.paygPrice = parseFloat(document.getElementById('p-pp').value) || 85;
+      S.total = 9999;
+    } else {
+      S.monthlyQty = parseInt(document.getElementById('p-mq').value) || 8;
+      S.monthlyPrice = parseFloat(document.getElementById('p-mp').value) || 550;
+      S.total = S.monthlyQty;
+    }
+    buildSum();
+  }
+
+  document.getElementById('s' + step).style.display = 'none';
+  obStep = step + 1;
+  document.getElementById('s' + obStep).style.display = 'block';
+  for (var i = 0; i <= 3; i++) {
+    document.getElementById('sd' + i).classList.toggle('on', i <= obStep);
+  }
+}
+
+function obBack(step) {
+  document.getElementById('s' + step).style.display = 'none';
+  obStep = step - 1;
+  document.getElementById('s' + obStep).style.display = 'block';
+  for (var i = 0; i <= 3; i++) {
+    document.getElementById('sd' + i).classList.toggle('on', i <= obStep);
+  }
+}
+
+function buildSum() {
+  var pm;
+  if (S.pm === 'bulk') {
+    pm = 'Bulk pack - ' + S.bulkQty + ' sessions - $' + S.bulkPrice;
+  } else if (S.pm === 'payg') {
+    pm = 'Pay per session - $' + S.paygPrice + ' each';
+  } else {
+    pm = 'Monthly - ' + S.monthlyQty + ' sessions - $' + S.monthlyPrice + '/mo';
+  }
+  var rows = '';
+  rows += sumRow('Role', S.role === 'trainer' ? 'Trainer' : 'Client');
+  rows += sumRow('Name', S.fname + ' ' + S.lname);
+  if (S.other) rows += sumRow(S.role === 'trainer' ? 'Business' : 'Trainer', S.other);
+  rows += sumRow('Studio', S.studio);
+  rows += '<div style="display:flex;justify-content:space-between">' +
+    '<span style="color:#8a9bb0">Pricing</span>' +
+    '<span style="color:#00e5a0;font-weight:600">' + pm + '</span></div>';
+  if (S.days || S.time) {
+    var sched = (S.days || '') + (S.days && S.time ? ' - ' : '') + (S.time || '');
+    rows += sumRow('Schedule', sched);
+  }
+  document.getElementById('ob-sum').innerHTML =
+    '<div style="display:flex;flex-direction:column;gap:10px;font-size:13px">' + rows + '</div>';
+}
+
+function sumRow(label, val) {
+  return '<div style="display:flex;justify-content:space-between">' +
+    '<span style="color:#8a9bb0">' + label + '</span>' +
+    '<span style="color:#f0f4f8;font-weight:600">' + val + '</span></div>';
+}
+
+function finishOb() {
+  S.used = 0;
+  S.sessions = [];
+  save();
+  document.getElementById('ob').classList.add('gone');
+  var shell = document.getElementById('shell');
+  shell.style.display = 'flex';
+  shell.style.flexDirection = 'column';
+  if (S.role === 'client') {
+    document.getElementById('ni-trainer').style.display = 'none';
+  }
+  renderHome();
+  if (S.role === 'trainer') goPage('trainer');
+}
+
+// ── NAVIGATION ─────────────────────────────────────────────────
+function goPage(p) {
+  var pages = document.querySelectorAll('.pg');
+  for (var i = 0; i < pages.length; i++) pages[i].classList.remove('on');
+  var navs = document.querySelectorAll('.ni');
+  for (var i = 0; i < navs.length; i++) navs[i].classList.remove('on');
+  document.getElementById('pg-' + p).classList.add('on');
+  document.getElementById('ni-' + p).classList.add('on');
+  document.getElementById('scroll').scrollTop = 0;
+  if (p === 'home') renderHome();
+  else if (p === 'schedule') renderCal();
+  else if (p === 'progress') renderProgress();
+  else if (p === 'trainer') renderTrainer();
+  else if (p === 'settings') populateSettings();
+}
+
+// ── COST HELPERS ───────────────────────────────────────────────
+function pps() {
+  if (S.pm === 'bulk') return S.bulkQty > 0 ? (S.bulkPrice / S.bulkQty).toFixed(2) : '0.00';
+  if (S.pm === 'payg') return parseFloat(S.paygPrice).toFixed(2);
+  return S.monthlyQty > 0 ? (S.monthlyPrice / S.monthlyQty).toFixed(2) : '0.00';
+}
+function totalSpent() {
+  return (S.sessions.length * parseFloat(pps())).toFixed(2);
+}
+
+// ── HOME ───────────────────────────────────────────────────────
+function renderHome() {
+  var used = S.used;
+  var isPayg = S.pm === 'payg';
+  var rem = isPayg ? null : (S.total - used);
+  var pct = isPayg ? 100 : Math.round((used / S.total) * 100);
+
+  document.getElementById('h-sub').textContent =
+    S.fname ? 'Hey, ' + S.fname : 'Welcome back';
+
+  var al = '';
+  if (!isPayg && rem === 0) {
+    al = '<div class="alert ad">Package complete - tap New package to start fresh.</div>';
+  } else if (!isPayg && rem <= 2) {
+    al = '<div class="alert ad">Only ' + rem + ' session' + (rem > 1 ? 's' : '') + ' left - time to renew!</div>';
+  } else if (!isPayg && rem <= 3) {
+    al = '<div class="alert aw">' + rem + ' sessions remaining. Renew soon.</div>';
+  }
+  document.getElementById('h-alert').innerHTML = al;
+
+  var packLbl;
+  if (S.pm === 'bulk') packLbl = 'Bulk pack - ' + S.bulkQty + ' sessions';
+  else if (S.pm === 'payg') packLbl = 'Pay per session';
+  else packLbl = 'Monthly - ' + S.monthlyQty + ' sessions';
+  document.getElementById('h-pack-lbl').textContent = packLbl;
+
+  var badge = document.getElementById('h-badge');
+  if (isPayg) {
+    badge.className = 'badge bm';
+    badge.textContent = 'Pay per session';
+  } else {
+    badge.className = 'badge ' + (rem <= 2 ? 'bd' : rem <= 3 ? 'bw' : 'bg');
+    badge.textContent = rem + ' left';
+  }
+
+  var m1 = metricTile(used, 'Sessions used', isPayg ? 'total' : 'of ' + S.total, true);
+  var m2val = isPayg ? ('$' + Number(totalSpent()).toLocaleString()) : rem;
+  var m2lbl = isPayg ? 'Total cost' : 'Remaining';
+  var m2sub = isPayg ? ('at $' + pps() + '/session') : 'sessions left';
+  var m2 = metricTile(m2val, m2lbl, m2sub, false);
+  var m3 = metricTile('$' + pps(), 'Per session', S.pm, false);
+  var m4 = metricTile('$' + Number(totalSpent()).toLocaleString(), 'Total spent', 'all time', false);
+  document.getElementById('h-metrics').innerHTML = m1 + m2 + m3 + m4;
+
+  var bar = document.getElementById('h-bar');
+  bar.style.width = pct + '%';
+  bar.style.background = (isPayg || rem > 3) ? '#00e5a0' : rem <= 2 ? '#ff4d4d' : '#f5a623';
+
+  var dots = document.getElementById('h-dots');
+  if (isPayg) {
+    dots.style.display = 'none';
+  } else {
+    dots.style.display = 'grid';
+    var h = '';
+    var n = Math.min(S.total, 20);
+    for (var i = 0; i < n; i++) {
+      var cls = '';
+      if (i < used) cls = ' done';
+      else if (rem <= 3 && i === used) cls = ' warn';
+      h += '<div class="dot' + cls + '">' + (i < used ? (i + 1) : '') + '</div>';
+    }
+    dots.innerHTML = h;
+  }
+
+  document.getElementById('h-tap').disabled = (!isPayg && used >= S.total);
+  document.getElementById('h-renew').style.display = isPayg ? 'none' : '';
+
+  var hist = document.getElementById('h-hist');
+  if (!S.sessions.length) {
+    hist.innerHTML = '<div style="font-size:13px;color:var(--text3);padding:8px 0">No sessions yet. Tap the button above!</div>';
+    return;
+  }
+  var reversed = S.sessions.slice().reverse().slice(0, 5);
+  var h = '';
+  for (var i = 0; i < reversed.length; i++) {
+    var sess = reversed[i];
+    var num = S.sessions.length - i;
+    h += '<div class="hr">';
+    h += '<div class="hn">' + num + '</div>';
+    h += '<div class="hi">';
+    h += '<div class="hd">' + sess.date + '</div>';
+    h += '<div class="hnt">' + (sess.note || 'Session completed') + '</div>';
+    h += '</div>';
+    h += '<span class="badge bm">$' + sess.cost + '</span>';
+    h += '</div>';
+  }
+  hist.innerHTML = h;
+}
+
+function metricTile(val, lbl, sub, accent) {
+  return '<div class="mt">' +
+    '<div class="mv' + (accent ? ' a' : '') + '">' + val + '</div>' +
+    '<div class="ml">' + lbl + '</div>' +
+    '<div class="ms">' + sub + '</div>' +
+    '</div>';
+}
+
+function logSession() {
+  if (S.pm !== 'payg' && S.used >= S.total) {
+    toast('Package exhausted. Tap New package.');
+    return;
+  }
+  var now = new Date();
+  S.sessions.push({
+    date: MSH[now.getMonth()] + ' ' + now.getDate() + ', ' + now.getFullYear(),
+    note: '',
+    cost: pps()
+  });
+  S.used++;
+  save();
+  renderHome();
+  toast('Session logged!');
+}
+
+function undoLast() {
+  if (!S.sessions.length) { toast('Nothing to undo.'); return; }
+  S.sessions.pop();
+  if (S.used > 0) S.used--;
+  save();
+  renderHome();
+  toast('Last session removed.');
+}
+
+function renewPkg() {
+  if (S.pm === 'payg') return;
+  S.used = 0;
+  S.sessions = [];
+  save();
+  renderHome();
+  toast('New package started - ' + S.total + ' sessions ready!');
+}
+
+// ── NOTES ──────────────────────────────────────────────────────
+function openNote() {
+  if (!S.sessions.length) { toast('Log a session first.'); return; }
+  document.getElementById('note-txt').value =
+    S.sessions[S.sessions.length - 1].note || '';
+  openM('note-modal');
+}
+function saveNote() {
+  var t = document.getElementById('note-txt').value.trim();
+  if (S.sessions.length) S.sessions[S.sessions.length - 1].note = t;
+  save();
+  closeM('note-modal');
+  renderHome();
+  toast('Note saved.');
+}
+
+// ── CALENDAR ───────────────────────────────────────────────────
+function renderCal() {
+  var y = S.calYear;
+  var m = S.calMonth;
+  document.getElementById('cal-lbl').textContent = MONTHS[m] + ' ' + y;
+  var grid = document.getElementById('cal-grid');
+  var days = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+  var h = '';
+  for (var i = 0; i < days.length; i++) {
+    h += '<div class="cah">' + days[i] + '</div>';
+  }
+  var firstDay = new Date(y, m, 1).getDay();
+  var numDays = new Date(y, m + 1, 0).getDate();
+  var today = new Date();
+  for (var i = 0; i < firstDay; i++) h += '<div></div>';
+  for (var d = 1; d <= numDays; d++) {
+    var isToday = d === today.getDate() && m === today.getMonth() && y === today.getFullYear();
+    var prefix = MSH[m] + ' ' + d + ',';
+    var done = false;
+    for (var i = 0; i < S.sessions.length; i++) {
+      if (S.sessions[i].date.indexOf(prefix) === 0) { done = true; break; }
+    }
+    var cls = done ? ' done' : (isToday ? ' today' : '');
+    h += '<div class="cad' + cls + '">' + d + '</div>';
+  }
+  grid.innerHTML = h;
+  document.getElementById('sc-studio').textContent = S.studio || '--';
+  document.getElementById('sc-addr').textContent = S.address || '--';
+  var sched = '--';
+  if (S.days && S.time) sched = S.days + ' - ' + S.time;
+  else if (S.days) sched = S.days;
+  else if (S.time) sched = S.time;
+  document.getElementById('sc-sched').textContent = sched;
+}
+
+function calNav(dir) {
+  S.calMonth += dir;
+  if (S.calMonth < 0) { S.calMonth = 11; S.calYear--; }
+  if (S.calMonth > 11) { S.calMonth = 0; S.calYear++; }
+  renderCal();
+}
+
+// ── PROGRESS ───────────────────────────────────────────────────
+function renderProgress() {
+  var total = S.sessions.length;
+  var spent = totalSpent();
+  var pkgUse = S.pm !== 'payg'
+    ? Math.min(100, Math.round((S.used / S.total) * 100)) + '%'
+    : '--';
+
+  document.getElementById('pr-metrics').innerHTML =
+    metricTile(total, 'Total sessions', 'all time', true) +
+    metricTile('$' + Number(spent).toLocaleString(), 'Total invested', 'all time', false) +
+    metricTile('$' + pps(), 'Per session', S.pm, false) +
+    metricTile(pkgUse, 'Package use', 'current pack', false);
+
+  var milestones = [
+    { n: 1,   lbl: 'First session',  sub: 'The journey begins' },
+    { n: 5,   lbl: '5 sessions',     sub: 'Building the habit' },
+    { n: 10,  lbl: '10 sessions',    sub: 'First pack done' },
+    { n: 25,  lbl: '25 sessions',    sub: 'Committed athlete' },
+    { n: 50,  lbl: '50 sessions',    sub: 'Dedicated champion' },
+    { n: 100, lbl: '100 sessions',   sub: 'Legend status' }
+  ];
+  var mh = '';
+  for (var i = 0; i < milestones.length; i++) {
+    var ms = milestones[i];
+    var earned = total >= ms.n;
+    mh += '<div class="mst' + (earned ? '' : ' lk') + '">';
+    mh += '<div class="msi' + (earned ? '' : ' lk') + '">&#9733;</div>';
+    mh += '<div class="hi">';
+    mh += '<div class="hd">' + ms.lbl + '</div>';
+    mh += '<div class="hnt">' + (earned ? ms.sub : 'Need ' + (ms.n - total) + ' more') + '</div>';
+    mh += '</div>';
+    mh += earned
+      ? '<span class="badge bg">Earned</span>'
+      : '<span class="badge bm">Locked</span>';
+    mh += '</div>';
+  }
+  document.getElementById('pr-ms').innerHTML = mh;
+
+  var hist = document.getElementById('pr-hist');
+  if (!S.sessions.length) {
+    hist.innerHTML = '<div style="font-size:13px;color:var(--text3);padding:8px 0">No sessions yet.</div>';
+    return;
+  }
+  var reversed = S.sessions.slice().reverse();
+  var h = '';
+  for (var i = 0; i < reversed.length; i++) {
+    var sess = reversed[i];
+    var num = S.sessions.length - i;
+    h += '<div class="hr">';
+    h += '<div class="hn">' + num + '</div>';
+    h += '<div class="hi">';
+    h += '<div class="hd">' + sess.date + '</div>';
+    h += '<div class="hnt">' + (sess.note || 'Session completed') + '</div>';
+    h += '</div>';
+    h += '<span class="badge bm">$' + sess.cost + '</span>';
+    h += '</div>';
+  }
+  hist.innerHTML = h;
+}
+
+// ── TRAINER ────────────────────────────────────────────────────
+function renderTrainer() {
+  var tc = S.clients.length;
+  var nr = 0;
+  for (var i = 0; i < S.clients.length; i++) {
+    var c = S.clients[i];
+    if (c.pm !== 'payg' && (c.total - c.used) <= 2) nr++;
+  }
+  var rev = 0;
+  var totSess = 0;
+  for (var i = 0; i < S.clients.length; i++) {
+    var c = S.clients[i];
+    totSess += c.used;
+    if (c.pm === 'payg') rev += c.used * (c.paygPrice || 0);
+    else if (c.pm === 'bulk') rev += Math.ceil(c.used / Math.max(1, c.bulkQty || 10)) * (c.bulkPrice || 0);
+    else rev += (c.monthlyPrice || 0);
+  }
+
+  document.getElementById('tr-metrics').innerHTML =
+    metricTile(tc, 'Active clients', nr + ' need renewal', true) +
+    metricTile('$' + Number(rev.toFixed(0)).toLocaleString(), 'Est. revenue', 'all time', false) +
+    metricTile(totSess, 'Sessions logged', 'all clients', false) +
+    metricTile(totSess > 0 ? '$' + (rev / totSess).toFixed(0) : '--', 'Avg per session', '', false);
+
+  var roster = document.getElementById('tr-roster');
+  if (!S.clients.length) {
+    roster.innerHTML = '<div style="font-size:13px;color:var(--text3);padding:8px 0">No clients yet. Tap + Client to add your first.</div>';
+    return;
+  }
+
+  var h = '';
+  for (var i = 0; i < S.clients.length; i++) {
+    var c = S.clients[i];
+    var rem = c.pm === 'payg' ? null : (c.total - c.used);
+    var pct = c.pm === 'payg' ? 100 : Math.round((c.used / Math.max(1, c.total)) * 100);
+    var bc = rem === null ? 'bm' : rem <= 2 ? 'bd' : rem <= 3 ? 'bw' : 'bg';
+    var bt = rem === null ? 'PAYG' : rem + ' left';
+    var bg = AVBG[i % AVBG.length];
+    var tc2 = AVTC[i % AVTC.length];
+    var fn = c.fname || '?';
+    var ln = c.lname || '';
+    var init = (fn[0] + (ln[0] || '')).toUpperCase();
+    var model;
+    if (c.pm === 'bulk') model = c.bulkQty + '-pack - $' + c.bulkPrice;
+    else if (c.pm === 'payg') model = '$' + c.paygPrice + '/session';
+    else model = c.monthlyQty + 'x/mo - $' + c.monthlyPrice;
+    var barColor = (rem === null || rem > 3) ? '#00e5a0' : rem <= 2 ? '#ff4d4d' : '#f5a623';
+
+    h += '<div style="border-bottom:0.5px solid var(--border);padding:12px 0">';
+    h += '<div style="display:flex;align-items:center;gap:12px;cursor:pointer" onclick="toggleCD(' + i + ')">';
+    h += '<div class="av" style="background:' + bg + ';color:' + tc2 + '">' + init + '</div>';
+    h += '<div class="hi">';
+    h += '<div class="hd">' + fn + ' ' + ln + '</div>';
+    h += '<div class="hnt">' + c.used + ' sessions - ' + model + '</div>';
+    h += '</div>';
+    h += '<span class="badge ' + bc + '">' + bt + '</span>';
+    h += '</div>';
+    h += '<div id="cd-' + i + '" style="display:none;padding-top:10px">';
+    h += '<div class="pb"><div class="pf" style="width:' + pct + '%;background:' + barColor + '"></div></div>';
+    if (c.email) h += '<div style="font-size:12px;color:var(--text2);margin:4px 0 8px">' + c.email + '</div>';
+    h += '<div class="brow">';
+    h += '<button class="btn ac" style="flex:1;font-family:\'Bebas Neue\',sans-serif;font-size:14px;letter-spacing:.08em" onclick="logCS(' + i + ')">LOG SESSION</button>';
+    h += '<button class="btn dr sm" onclick="rmC(' + i + ')">Remove</button>';
+    h += '</div></div></div>';
+  }
+  roster.innerHTML = h;
+}
+
+function toggleCD(i) {
+  var el = document.getElementById('cd-' + i);
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+function logCS(i) {
+  var c = S.clients[i];
+  if (c.pm !== 'payg' && c.used >= c.total) { toast('Package exhausted.'); return; }
+  c.used++;
+  save();
+  renderTrainer();
+  toast('Session logged for ' + c.fname + '!');
+}
+function rmC(i) {
+  if (!confirm('Remove ' + S.clients[i].fname + '?')) return;
+  S.clients.splice(i, 1);
+  save();
+  renderTrainer();
+}
+
+// ── ADD CLIENT ─────────────────────────────────────────────────
+var ncPm = 'bulk';
+function openAddClient() { openM('client-modal'); setNcPm('bulk'); }
+function setNcPm(m) {
+  ncPm = m;
+  var keys = ['bulk', 'payg', 'monthly'];
+  for (var i = 0; i < keys.length; i++) {
+    document.getElementById('ncm-' + keys[i]).classList.toggle('sel', keys[i] === m);
+    document.getElementById('ncf-' + keys[i]).style.display = keys[i] === m ? 'block' : 'none';
+  }
+}
+function saveClient() {
+  var fn = document.getElementById('nc-fn').value.trim();
+  if (!fn) { toast('Enter a first name.'); return; }
+  var c = {
+    fname: fn,
+    lname: document.getElementById('nc-ln').value.trim(),
+    email: document.getElementById('nc-em').value.trim(),
+    pm: ncPm,
+    used: 0
+  };
+  if (ncPm === 'bulk') {
+    c.bulkQty = parseInt(document.getElementById('nc-bq').value) || 10;
+    c.bulkPrice = parseFloat(document.getElementById('nc-bp').value) || 700;
+    c.total = c.bulkQty;
+  } else if (ncPm === 'payg') {
+    c.paygPrice = parseFloat(document.getElementById('nc-pp').value) || 85;
+    c.total = 9999;
+  } else {
+    c.monthlyQty = parseInt(document.getElementById('nc-mq').value) || 8;
+    c.monthlyPrice = parseFloat(document.getElementById('nc-mp').value) || 550;
+    c.total = c.monthlyQty;
+  }
+  S.clients.push(c);
+  save();
+  closeM('client-modal');
+  renderTrainer();
+  toast(fn + ' added!');
+  ['nc-fn', 'nc-ln', 'nc-em'].forEach(function(id) {
+    document.getElementById(id).value = '';
+  });
+}
+
+// ── SETTINGS ───────────────────────────────────────────────────
+function populateSettings() {
+  document.getElementById('cfg-fn').value = S.fname || '';
+  document.getElementById('cfg-ln').value = S.lname || '';
+  document.getElementById('cfg-em').value = S.email || '';
+  document.getElementById('cfg-ot').value = S.other || '';
+  document.getElementById('cfg-st').value = S.studio || '';
+  document.getElementById('cfg-ad').value = S.address || '';
+  document.getElementById('cfg-dy').value = S.days || '';
+  document.getElementById('cfg-tm').value = S.time || '';
+  document.getElementById('cfg-ol').textContent =
+    S.role === 'trainer' ? 'Business name' : 'Trainer name';
+  setCfgPm(S.pm);
+  document.getElementById('cfg-bq').value = S.bulkQty;
+  document.getElementById('cfg-bp').value = S.bulkPrice;
+  document.getElementById('cfg-pp').value = S.paygPrice;
+  document.getElementById('cfg-mq').value = S.monthlyQty;
+  document.getElementById('cfg-mp').value = S.monthlyPrice;
+}
+function setCfgPm(m) {
+  S.pm = m;
+  var keys = ['bulk', 'payg', 'monthly'];
+  for (var i = 0; i < keys.length; i++) {
+    document.getElementById('cfg-pm-' + keys[i]).classList.toggle('sel', keys[i] === m);
+    document.getElementById('cfg-pf-' + keys[i]).style.display = keys[i] === m ? 'block' : 'none';
+  }
+}
+function saveSettings() {
+  S.fname = document.getElementById('cfg-fn').value.trim();
+  S.lname = document.getElementById('cfg-ln').value.trim();
+  S.email = document.getElementById('cfg-em').value.trim();
+  S.other = document.getElementById('cfg-ot').value.trim();
+  S.studio = document.getElementById('cfg-st').value.trim();
+  S.address = document.getElementById('cfg-ad').value.trim();
+  S.days = document.getElementById('cfg-dy').value.trim();
+  S.time = document.getElementById('cfg-tm').value.trim();
+  if (S.pm === 'bulk') {
+    S.bulkQty = parseInt(document.getElementById('cfg-bq').value) || 10;
+    S.bulkPrice = parseFloat(document.getElementById('cfg-bp').value) || 700;
+    S.total = S.bulkQty;
+  } else if (S.pm === 'payg') {
+    S.paygPrice = parseFloat(document.getElementById('cfg-pp').value) || 85;
+    S.total = 9999;
+  } else {
+    S.monthlyQty = parseInt(document.getElementById('cfg-mq').value) || 8;
+    S.monthlyPrice = parseFloat(document.getElementById('cfg-mp').value) || 550;
+    S.total = S.monthlyQty;
+  }
+  save();
+  toast('Settings saved!');
+}
+function exportData() {
+  var json = JSON.stringify(S, null, 2);
+  var blob = new Blob([json], { type: 'application/json' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = 'traintrack-backup.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('Backup exported!');
+}
+function resetApp() {
+  if (!confirm('Reset all data? This cannot be undone.')) return;
+  try { localStorage.removeItem('tt4'); } catch(e) {}
+  location.reload();
+}
+
+// ── INIT ───────────────────────────────────────────────────────
+(function init() {
+  var now = new Date();
+  S.calYear = now.getFullYear();
+  S.calMonth = now.getMonth();
+
+  var hasData = load();
+  if (hasData && S.fname) {
+    document.getElementById('ob').classList.add('gone');
+    var shell = document.getElementById('shell');
+    shell.style.display = 'flex';
+    shell.style.flexDirection = 'column';
+    if (S.role === 'client') {
+      document.getElementById('ni-trainer').style.display = 'none';
+    }
+    renderHome();
+    if (S.role === 'trainer') goPage('trainer');
+  }
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(function() {});
+  }
+})();
+</script>
+</body>
+</html>
